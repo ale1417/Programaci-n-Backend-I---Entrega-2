@@ -1,4 +1,4 @@
-# 🚀 Proyecto Backend - Entrega N°1 Backend III
+# 🚀 Proyecto Final Backend III - Coderhouse
 
 ## 🧑‍💻 Autor
 
@@ -8,34 +8,31 @@
 
 ## 📌 Descripción del Proyecto
 
-Este proyecto corresponde a la **Entrega N°1 de Programación Backend III - Coderhouse**.
+Este proyecto corresponde a la **Entrega Final de Programación Backend III - Coderhouse**.
 
-El trabajo se realizó sobre el proyecto ecommerce desarrollado y aprobado en Backend II, manteniendo la arquitectura ya implementada con **DAO**, **Repository Pattern**, **DTO**, autenticación con **JWT**, autorización por roles, recuperación de contraseña y lógica de compra con tickets.
+El trabajo fue desarrollado sobre un proyecto ecommerce realizado durante Backend I y Backend II, al cual se le incorporaron progresivamente mejoras de arquitectura, autenticación, autorización, recuperación de contraseña, mocking, documentación, testing funcional y dockerización.
 
-En esta nueva entrega se incorporó un sistema de **mocking** para generar usuarios y mascotas de prueba, permitiendo tanto visualizar datos simulados como insertarlos directamente en MongoDB.
+En esta entrega final se implementaron los siguientes puntos principales:
+
+- Documentación con Swagger del módulo `Users`.
+- Router de adopciones `adoption.router.js`.
+- Tests funcionales para todos los endpoints del router de adopciones.
+- Dockerfile para generar una imagen del proyecto.
+- Imagen subida a DockerHub.
+- Instrucciones en README para ejecutar el proyecto con Docker.
 
 ---
 
-## 🎯 Objetivo de la Entrega
+## 🎯 Objetivos de la Entrega Final
 
 La consigna solicita:
 
-- Crear un router llamado `mocks.router.js`.
-- Montar ese router bajo la ruta base `/api/mocks`.
-- Mover el endpoint `/mockingpets` dentro del router de mocks.
-- Crear un módulo de mocking para generar usuarios.
-- Generar usuarios según un parámetro numérico.
-- Los usuarios generados deben tener:
-  - contraseña `coder123` encriptada,
-  - role variable entre `user` y `admin`,
-  - campo `pets` como array vacío.
-
-- Crear un endpoint `GET /api/mocks/mockingusers`.
-- Generar 50 usuarios mock con formato similar al de MongoDB.
-- Crear un endpoint `POST /api/mocks/generateData`.
-- Recibir por body la cantidad de usuarios y mascotas a generar.
-- Insertar esos datos en MongoDB.
-- Comprobar los registros insertados mediante servicios `GET` de users y pets.
+- Documentar con Swagger el módulo de `Users`.
+- Desarrollar tests funcionales para todos los endpoints del router `adoption.router.js`.
+- Crear un `Dockerfile` para generar una imagen del proyecto.
+- Subir la imagen generada a DockerHub.
+- Agregar al README el link de DockerHub.
+- Documentar cómo construir y ejecutar el proyecto utilizando Docker.
 
 ---
 
@@ -56,6 +53,12 @@ La consigna solicita:
 - Express Handlebars
 - Socket.io
 - @faker-js/faker
+- Swagger JSDoc
+- Swagger UI Express
+- Mocha
+- Chai
+- Supertest
+- Docker
 
 ---
 
@@ -69,13 +72,18 @@ src/
 │
 ├── config/
 │   ├── mailer.config.js
-│   └── passport.config.js
+│   ├── passport.config.js
+│   └── swagger.config.js
 │
 ├── dao/
 │   ├── Cart.dao.js
 │   ├── Product.dao.js
 │   ├── Ticket.dao.js
 │   └── User.dao.js
+│
+├── data/
+│   ├── carts.json
+│   └── products.json
 │
 ├── dto/
 │   └── UserCurrent.dto.js
@@ -91,6 +99,7 @@ src/
 │   └── mocking.module.js
 │
 ├── models/
+│   ├── Adoption.model.js
 │   ├── Cart.model.js
 │   ├── Pet.model.js
 │   ├── Product.model.js
@@ -104,6 +113,7 @@ src/
 │   └── User.repository.js
 │
 ├── routes/
+│   ├── adoption.router.js
 │   ├── carts.router.js
 │   ├── mocks.router.js
 │   ├── pets.router.js
@@ -123,6 +133,15 @@ src/
     ├── productDetail.handlebars
     ├── products.handlebars
     └── realTimeProducts.handlebars
+
+test/
+└── adoption.test.js
+
+Dockerfile
+.dockerignore
+README.MD
+package.json
+package-lock.json
 ```
 
 ---
@@ -139,7 +158,8 @@ El proyecto mantiene una arquitectura organizada por capas:
 - **Middlewares:** autorización por roles.
 - **Mocks:** generación de datos simulados.
 - **Routes:** definición de endpoints.
-- **Config:** configuración de Passport y Nodemailer.
+- **Config:** configuración de Passport, Nodemailer y Swagger.
+- **Tests:** pruebas funcionales del router de adopciones.
 
 ---
 
@@ -163,273 +183,9 @@ DAOs implementados:
 
 ---
 
-## 🧪 Sistema de Mocking
-
-Para esta entrega se creó un módulo de mocking utilizando `@faker-js/faker`.
-
-Archivo:
-
-```bash
-src/mocks/mocking.module.js
-```
-
-Este módulo permite generar:
-
-- Usuarios mockeados.
-- Mascotas mockeadas.
-
----
-
-## 👤 Mocking de Usuarios
-
-Los usuarios generados tienen el siguiente formato:
-
-```js
-{
-  first_name: String,
-  last_name: String,
-  email: String,
-  age: Number,
-  password: String,
-  role: "user" | "admin",
-  pets: []
-}
-```
-
-Características principales:
-
-- La contraseña base es `coder123`.
-- La contraseña se guarda encriptada utilizando `bcrypt`.
-- El role puede variar entre `user` y `admin`.
-- El campo `pets` se genera como array vacío.
-- Los datos se generan con formato similar al que devuelve MongoDB.
-
----
-
-## 🐾 Mocking de Mascotas
-
-Las mascotas generadas tienen el siguiente formato:
-
-```js
-{
-  name: String,
-  specie: String,
-  birthDate: Date,
-  adopted: Boolean,
-  owner: null
-}
-```
-
----
-
-## 🐶 Modelo Pet
-
-Se agregó el modelo `Pet` para poder insertar mascotas en MongoDB.
-
-Archivo:
-
-```bash
-src/models/Pet.model.js
-```
-
-Campos principales:
-
-```js
-name;
-specie;
-birthDate;
-adopted;
-owner;
-```
-
----
-
-## 👤 Actualización del Modelo User
-
-Se actualizó el modelo `User` agregando el campo `pets`.
-
-```js
-pets: {
-  type: Array,
-  default: [],
-}
-```
-
-De esta manera, los usuarios mockeados cumplen con la consigna de tener el campo `pets` como array vacío.
-
----
-
-## 🔀 Router de Mocks
-
-Se creó el router:
-
-```bash
-src/routes/mocks.router.js
-```
-
-Y se montó bajo la ruta base:
-
-```http
-/api/mocks
-```
-
----
-
-## 📌 Endpoints de Mocking
-
-### Generar mascotas mockeadas
-
-```http
-GET /api/mocks/mockingpets
-```
-
-Este endpoint genera mascotas de prueba y las devuelve como respuesta sin insertarlas en la base de datos.
-
-Respuesta esperada:
-
-```json
-{
-  "status": "success",
-  "payload": [
-    {
-      "name": "Archie",
-      "specie": "dog",
-      "birthDate": "2019-11-07T19:53:15.102Z",
-      "adopted": false,
-      "owner": null
-    }
-  ]
-}
-```
-
----
-
-### Generar usuarios mockeados
-
-```http
-GET /api/mocks/mockingusers
-```
-
-Este endpoint genera 50 usuarios de prueba y los devuelve como respuesta sin insertarlos en la base de datos.
-
-Respuesta esperada:
-
-```json
-{
-  "status": "success",
-  "payload": [
-    {
-      "first_name": "Carl",
-      "last_name": "Altenwerth",
-      "email": "usuario@test.com",
-      "age": 45,
-      "password": "$2b$10$...",
-      "role": "admin",
-      "pets": []
-    }
-  ]
-}
-```
-
----
-
-### Generar e insertar datos en MongoDB
-
-```http
-POST /api/mocks/generateData
-```
-
-Este endpoint recibe por body la cantidad de usuarios y mascotas a generar e insertar en MongoDB.
-
-Body de ejemplo:
-
-```json
-{
-  "users": 5,
-  "pets": 5
-}
-```
-
-Respuesta esperada:
-
-```json
-{
-  "status": "success",
-  "message": "Datos generados e insertados correctamente",
-  "payload": {
-    "users": 5,
-    "pets": 5
-  }
-}
-```
-
----
-
-## 👥 Servicio GET de Users
-
-Para comprobar los usuarios insertados en MongoDB se agregó el endpoint:
-
-```http
-GET /api/users
-```
-
-Este endpoint devuelve los usuarios existentes en la base de datos.
-
-Respuesta esperada:
-
-```json
-{
-  "status": "success",
-  "payload": [
-    {
-      "_id": "id_del_usuario",
-      "first_name": "Alejandro",
-      "last_name": "Pourcel",
-      "email": "usuario@test.com",
-      "age": 22,
-      "password": "$2b$10$...",
-      "role": "admin",
-      "pets": []
-    }
-  ]
-}
-```
-
----
-
-## 🐾 Servicio GET de Pets
-
-Para comprobar las mascotas insertadas en MongoDB se agregó el endpoint:
-
-```http
-GET /api/pets
-```
-
-Este endpoint devuelve las mascotas existentes en la base de datos.
-
-Respuesta esperada:
-
-```json
-{
-  "status": "success",
-  "payload": [
-    {
-      "_id": "id_de_la_mascota",
-      "name": "Archie",
-      "specie": "dog",
-      "birthDate": "2019-11-07T19:53:15.102Z",
-      "adopted": false,
-      "owner": null
-    }
-  ]
-}
-```
-
----
-
 ## 🔐 Autenticación y Sesiones
 
-El proyecto conserva la autenticación implementada con **JWT** y **Passport JWT**.
+El proyecto utiliza autenticación mediante **JWT** y **Passport JWT**.
 
 Al iniciar sesión, el servidor genera un token JWT y lo guarda en una cookie llamada:
 
@@ -451,7 +207,7 @@ GET /api/sessions/current
 
 devuelve un DTO para evitar exponer información sensible.
 
-Respuesta esperada:
+Ejemplo de respuesta:
 
 ```json
 {
@@ -515,7 +271,7 @@ POST /api/sessions/reset-password/:token
 
 ## 🎟️ Sistema de Tickets
 
-Se conserva el modelo `Ticket` con los siguientes campos:
+El proyecto conserva el modelo `Ticket` con los siguientes campos:
 
 ```js
 code;
@@ -547,9 +303,220 @@ Funcionamiento:
 
 ---
 
-## 📦 Productos
+## 🧪 Sistema de Mocking
 
-El sistema permite consultar productos con paginación, filtros y ordenamiento.
+Se creó un módulo de mocking utilizando `@faker-js/faker`.
+
+Archivo:
+
+```bash
+src/mocks/mocking.module.js
+```
+
+Este módulo permite generar:
+
+- Usuarios mockeados.
+- Mascotas mockeadas.
+
+Los usuarios generados tienen:
+
+- contraseña base `coder123`,
+- contraseña encriptada con `bcrypt`,
+- role variable entre `user` y `admin`,
+- campo `pets` como array vacío.
+
+---
+
+## 👤 Modelo User
+
+El modelo `User` contiene:
+
+```js
+first_name;
+last_name;
+email;
+age;
+password;
+cart;
+role;
+pets;
+```
+
+El campo `pets` se agregó para cumplir con el módulo de mocking y adopciones.
+
+---
+
+## 🐾 Modelo Pet
+
+El modelo `Pet` contiene:
+
+```js
+name;
+specie;
+birthDate;
+adopted;
+owner;
+```
+
+---
+
+## 🐶 Modelo Adoption
+
+Para la entrega final se agregó el modelo `Adoption`.
+
+Archivo:
+
+```bash
+src/models/Adoption.model.js
+```
+
+Campos principales:
+
+```js
+owner;
+pet;
+createdAt;
+updatedAt;
+```
+
+El modelo utiliza timestamps para registrar fecha de creación y actualización.
+
+---
+
+## 🔀 Router de Adopciones
+
+Se creó el router:
+
+```bash
+src/routes/adoption.router.js
+```
+
+Y se montó bajo la ruta base:
+
+```http
+/api/adoptions
+```
+
+---
+
+## 📌 Endpoints de Adopciones
+
+### Obtener todas las adopciones
+
+```http
+GET /api/adoptions
+```
+
+Devuelve todas las adopciones guardadas en MongoDB, incluyendo información del usuario y la mascota mediante `populate`.
+
+---
+
+### Obtener una adopción por ID
+
+```http
+GET /api/adoptions/:aid
+```
+
+Devuelve una adopción específica por su ID.
+
+Casos contemplados:
+
+- ID inválido.
+- Adopción no encontrada.
+- Adopción encontrada correctamente.
+
+---
+
+### Crear una adopción
+
+```http
+POST /api/adoptions/:uid/:pid
+```
+
+Permite adoptar una mascota asignándola a un usuario.
+
+Validaciones realizadas:
+
+- Verifica que el ID del usuario sea válido.
+- Verifica que el ID de la mascota sea válido.
+- Verifica que el usuario exista.
+- Verifica que la mascota exista.
+- Verifica que la mascota no haya sido adoptada previamente.
+- Crea la adopción.
+- Marca la mascota como adoptada.
+- Asigna el usuario como dueño de la mascota.
+- Agrega la mascota al array `pets` del usuario.
+
+Ejemplo de respuesta:
+
+```json
+{
+  "status": "success",
+  "message": "Mascota adoptada correctamente",
+  "payload": {
+    "owner": "id_del_usuario",
+    "pet": "id_de_la_mascota"
+  }
+}
+```
+
+---
+
+## 📚 Documentación con Swagger
+
+Se agregó Swagger para documentar el módulo `Users`.
+
+Archivo de configuración:
+
+```bash
+src/config/swagger.config.js
+```
+
+La documentación se encuentra disponible en:
+
+```http
+GET /api/docs
+```
+
+URL local:
+
+```txt
+http://localhost:8080/api/docs
+```
+
+Dentro de Swagger se encuentra documentado:
+
+```http
+GET /api/users
+```
+
+---
+
+## 👥 Users
+
+### Endpoint
+
+```http
+GET /api/users
+```
+
+Devuelve los usuarios almacenados en MongoDB.
+
+---
+
+## 🐾 Pets
+
+### Endpoint
+
+```http
+GET /api/pets
+```
+
+Devuelve las mascotas almacenadas en MongoDB.
+
+---
+
+## 📦 Products
 
 ### Endpoints
 
@@ -561,7 +528,9 @@ PUT    /api/products/:pid
 DELETE /api/products/:pid
 ```
 
-### Query Params
+El sistema permite consultar productos con paginación, filtros y ordenamiento.
+
+Query params disponibles:
 
 ```txt
 limit
@@ -578,7 +547,7 @@ GET /api/products?limit=10&page=1&sort=asc&query=cerveza
 
 ---
 
-## 🛒 Carritos
+## 🛒 Carts
 
 ### Endpoints
 
@@ -619,26 +588,6 @@ POST /api/sessions/reset-password/:token
 GET  /api/mocks/mockingusers
 GET  /api/mocks/mockingpets
 POST /api/mocks/generateData
-```
-
----
-
-## 👥 Users
-
-### Endpoints
-
-```http
-GET /api/users
-```
-
----
-
-## 🐾 Pets
-
-### Endpoints
-
-```http
-GET /api/pets
 ```
 
 ---
@@ -691,12 +640,12 @@ FRONT_URL=http://localhost:8080
 
 ---
 
-## 🚀 Instalación y Ejecución
+## 🚀 Instalación y Ejecución Local
 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/ale1417/Entrega-1-backend3-POURCEL-ALEJANDRO.git
+git clone https://github.com/ale1417/ProyectoFinal-backend3-POURCEL-ALEJANDRO.git
 ```
 
 ### 2. Instalar dependencias
@@ -709,7 +658,7 @@ npm install
 
 Crear el archivo `.env` con las variables indicadas anteriormente.
 
-### 4. Ejecutar el servidor
+### 4. Ejecutar el servidor en modo desarrollo
 
 ```bash
 npm run dev
@@ -723,29 +672,157 @@ http://localhost:8080
 
 ---
 
-## 🧪 Pruebas Realizadas en Postman
+## 🧪 Tests Funcionales
 
-Se probaron correctamente los siguientes endpoints:
+Se desarrollaron tests funcionales para todos los endpoints del router `adoption.router.js`.
 
-```http
-GET  /api/mocks/mockingusers
-GET  /api/mocks/mockingpets
-POST /api/mocks/generateData
-GET  /api/users
-GET  /api/pets
+Archivo:
+
+```bash
+test/adoption.test.js
 ```
 
-También se verificó que:
+Endpoints testeados:
 
-- Los usuarios mockeados se generan correctamente.
-- Las contraseñas se guardan encriptadas.
-- La contraseña base utilizada es `coder123`.
-- Los roles varían entre `user` y `admin`.
-- El campo `pets` se genera como array vacío.
-- Las mascotas mockeadas se generan correctamente.
-- Los usuarios se insertan correctamente en MongoDB.
-- Las mascotas se insertan correctamente en MongoDB.
-- Los datos insertados pueden consultarse mediante los servicios GET correspondientes.
+```http
+GET  /api/adoptions
+GET  /api/adoptions/:aid
+POST /api/adoptions/:uid/:pid
+```
+
+Casos testeados:
+
+- Obtener todas las adopciones.
+- Crear una adopción correctamente.
+- Obtener una adopción por ID.
+- Error por ID de adopción inválido.
+- Error cuando la adopción no existe.
+- Error por IDs de usuario o mascota inválidos.
+- Error cuando el usuario no existe.
+- Error cuando la mascota no existe.
+- Error cuando la mascota ya fue adoptada.
+
+### Ejecutar tests
+
+Para ejecutar los tests, primero levantar el servidor en una terminal:
+
+```bash
+npm run dev
+```
+
+Luego, en otra terminal:
+
+```bash
+npm test
+```
+
+Resultado esperado:
+
+```txt
+9 passing
+```
+
+---
+
+## 🐳 Docker
+
+El proyecto fue dockerizado y la imagen se encuentra disponible públicamente en DockerHub.
+
+### Imagen en DockerHub
+
+```txt
+https://hub.docker.com/r/ale1403/backend-final
+```
+
+### Descargar la imagen
+
+```bash
+docker pull ale1403/backend-final:1.0
+```
+
+### Ejecutar la imagen desde DockerHub
+
+Para ejecutar la imagen descargada, se necesita tener un archivo `.env` en la carpeta desde donde se ejecuta el comando.
+
+```bash
+docker run --name backend-final-container --env-file .env -p 8080:8080 ale1403/backend-final:1.0
+```
+
+El servidor quedará disponible en:
+
+```txt
+http://localhost:8080
+```
+
+La documentación Swagger puede consultarse en:
+
+```txt
+http://localhost:8080/api/docs
+```
+
+---
+
+## 🏗️ Construir Imagen Docker Localmente
+
+Para construir la imagen local:
+
+```bash
+docker build -t backend-final .
+```
+
+Para ejecutar la imagen local:
+
+```bash
+docker run --name backend-final-container --env-file .env -p 8080:8080 backend-final
+```
+
+Si el contenedor ya existe y se desea eliminar:
+
+```bash
+docker rm -f backend-final-container
+```
+
+---
+
+## 📦 Dockerfile
+
+El proyecto incluye un `Dockerfile` con la siguiente configuración:
+
+```dockerfile
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci --omit=dev
+
+COPY . .
+
+EXPOSE 8080
+
+CMD ["npm", "start"]
+```
+
+---
+
+## 🚫 .dockerignore
+
+El proyecto incluye un archivo `.dockerignore` para evitar copiar archivos innecesarios o sensibles dentro de la imagen.
+
+Contenido recomendado:
+
+```txt
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+README.MD
+test
+coverage
+.DS_Store
+```
 
 ---
 
@@ -796,13 +873,74 @@ También se verificó que:
 - Servicio `GET /api/users`.
 - Servicio `GET /api/pets`.
 
+### Backend III - Entrega Final
+
+- Documentación Swagger del módulo `Users`.
+- Ruta `/api/docs` para acceder a Swagger UI.
+- Modelo `Adoption`.
+- Router `adoption.router.js`.
+- Endpoint `GET /api/adoptions`.
+- Endpoint `GET /api/adoptions/:aid`.
+- Endpoint `POST /api/adoptions/:uid/:pid`.
+- Tests funcionales de adopciones.
+- Casos de éxito y error testeados.
+- Dockerfile.
+- Archivo `.dockerignore`.
+- Imagen Docker construida localmente.
+- Imagen subida a DockerHub.
+- Instrucciones Docker documentadas en README.
+
+---
+
+## 🧪 Pruebas Realizadas
+
+Se probaron correctamente:
+
+```http
+GET  /api/mocks/mockingusers
+GET  /api/mocks/mockingpets
+POST /api/mocks/generateData
+GET  /api/users
+GET  /api/pets
+GET  /api/docs
+GET  /api/adoptions
+GET  /api/adoptions/:aid
+POST /api/adoptions/:uid/:pid
+```
+
+También se ejecutaron los tests funcionales:
+
+```bash
+npm test
+```
+
+Resultado obtenido:
+
+```txt
+9 passing
+```
+
+Además, se probó la imagen Docker localmente con:
+
+```bash
+docker build -t backend-final .
+docker run --name backend-final-container --env-file .env -p 8080:8080 backend-final
+```
+
+Y se verificó que el servidor levante correctamente desde Docker:
+
+```txt
+Mongo conectado
+Server listening on http://localhost:8080
+```
+
 ---
 
 ## 🎯 Conclusión
 
-Este proyecto integra los conceptos trabajados en Backend II y suma la primera entrega de Backend III, incorporando generación de datos mockeados, inserción masiva en base de datos y servicios de comprobación para usuarios y mascotas.
+Este proyecto integra los conceptos trabajados durante Backend II y Backend III, incorporando arquitectura por capas, autenticación con JWT, autorización por roles, recuperación de contraseña, mocking, documentación con Swagger, tests funcionales y dockerización.
 
-Se mantiene una arquitectura organizada y escalable, utilizando DAO, Repository Pattern, DTO, autenticación con JWT, autorización por roles y conexión con MongoDB Atlas.
+La entrega final incluye un flujo completo de adopciones, pruebas funcionales para sus endpoints, documentación del módulo Users y una imagen Docker disponible públicamente en DockerHub.
 
 ---
 

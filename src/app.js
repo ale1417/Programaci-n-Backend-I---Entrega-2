@@ -20,6 +20,9 @@ import petsRouter from "./routes/pets.router.js";
 import ProductManager from "./managers/ProductManager.js";
 import CartManager from "./managers/CartManager.js";
 import { initializePassport } from "./config/passport.config.js";
+import swaggerUiExpress from "swagger-ui-express";
+import { swaggerSpecs } from "./config/swagger.config.js";
+import adoptionRouter from "./routes/adoption.router.js";
 
 dotenv.config();
 
@@ -53,6 +56,12 @@ app.use("/api/sessions", sessionsRouter);
 app.use("/api/mocks", mocksRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/pets", petsRouter);
+app.use("/api/adoptions", adoptionRouter);
+app.use(
+  "/api/docs",
+  swaggerUiExpress.serve,
+  swaggerUiExpress.setup(swaggerSpecs),
+);
 app.use("/", viewsRouter);
 
 io.on("connection", async (socket) => {
