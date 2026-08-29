@@ -1,5 +1,9 @@
-node_modules;
-npm - debug.log.env.git.gitignore;
-README.MD;
-test;
-coverage.DS_Store;
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+README.MD
+test
+coverage
+.DS_Store
